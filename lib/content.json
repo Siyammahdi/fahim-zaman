@@ -1,0 +1,903 @@
+{
+  "copy": [
+    {
+      "section": "Navigation",
+      "text": "Work",
+      "kind": "Link"
+    },
+    {
+      "section": "Navigation",
+      "text": "Fun",
+      "kind": "Link"
+    },
+    {
+      "section": "Navigation",
+      "text": "About",
+      "kind": "Link"
+    },
+    {
+      "section": "Navigation",
+      "text": "Resume",
+      "kind": "Link"
+    },
+    {
+      "section": "Work intro",
+      "text": "Hello, I’m Fahim Zaman",
+      "kind": "Headline"
+    },
+    {
+      "section": "Work intro",
+      "text": "I can help you with",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "Work intro",
+      "text": "Currently at",
+      "kind": "Text"
+    },
+    {
+      "section": "Work intro",
+      "text": "Techwitpro",
+      "kind": "Text"
+    },
+    {
+      "section": "Work intro",
+      "text": "Based in",
+      "kind": "Text"
+    },
+    {
+      "section": "Work intro",
+      "text": "Dhaka, Bangladesh",
+      "kind": "Text"
+    },
+    {
+      "section": "Work intro",
+      "text": "Nice to meet you!",
+      "kind": "Heading"
+    },
+    {
+      "section": "Work intro",
+      "text": "I help businesses grow and build strong brands.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "Work gallery",
+      "text": "My Work",
+      "kind": "Heading"
+    },
+    {
+      "section": "Book a meeting",
+      "text": "Book a",
+      "kind": "Heading"
+    },
+    {
+      "section": "Book a meeting",
+      "text": "meeting.",
+      "kind": "Text"
+    },
+    {
+      "section": "Book a meeting",
+      "text": "Have a project in mind? Tell me what you’re planning and let’s find a time to talk.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "Book a meeting",
+      "text": "Your name",
+      "kind": "Field label"
+    },
+    {
+      "section": "Book a meeting",
+      "text": "Your email address",
+      "kind": "Field label"
+    },
+    {
+      "section": "Book a meeting",
+      "text": "Purpose of meeting",
+      "kind": "Field label"
+    },
+    {
+      "section": "Book a meeting",
+      "text": "Book a Meeting Now",
+      "kind": "Button"
+    },
+    {
+      "section": "Book a meeting",
+      "text": "",
+      "kind": "Text"
+    },
+    {
+      "section": "Fun intro",
+      "text": "Fun",
+      "kind": "Headline"
+    },
+    {
+      "section": "Fun intro",
+      "text": ".",
+      "kind": "Text"
+    },
+    {
+      "section": "Fun intro",
+      "text": "When I’m not editing videos, designing brands or planning campaigns, I love exploring new places, experimenting in the kitchen and capturing little moments of life. Some of these passions have been with me since childhood.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "About intro",
+      "text": "Fahim",
+      "kind": "Headline"
+    },
+    {
+      "section": "About intro",
+      "text": "Zaman",
+      "kind": "Text"
+    },
+    {
+      "section": "About intro",
+      "text": "I help businesses grow and build brands people remember.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "About intro",
+      "text": "I plan marketing campaigns, design brand identities and edit videos that show customers what makes a product worth choosing.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "About intro",
+      "text": "Marketing Director at Techwitpro",
+      "kind": "Text"
+    },
+    {
+      "section": "About intro",
+      "text": "Dhaka, Bangladesh",
+      "kind": "Text"
+    },
+    {
+      "section": "About intro",
+      "text": "View my work",
+      "kind": "Link"
+    },
+    {
+      "section": "My story",
+      "text": "My Story",
+      "kind": "Heading"
+    },
+    {
+      "section": "My story",
+      "text": "It all started with a love for photography and a dream of building something of my own.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "My story",
+      "text": "Growing up, I loved taking photos. What began as a simple desire to make my pictures look better gradually turned into a passion for photo editing, video editing and design.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "My story",
+      "text": "Watching my father run his business also sparked my interest in entrepreneurship. I became curious about how businesses grow, what influences people’s decisions and how strong brands are built.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "My story",
+      "text": "Marketing brought these two passions together. Today, I’ve turned my passion into my profession, helping businesses grow and build stronger brands while building one of my own.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "My story",
+      "text": "What sets me apart",
+      "kind": "Title"
+    },
+    {
+      "section": "My story",
+      "text": "My experience in marketing, design, video editing and entrepreneurship allows me to see the bigger picture. I bring these skills together to make better decisions that align creativity with business goals.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "My story",
+      "text": "How I solve problems",
+      "kind": "Title"
+    },
+    {
+      "section": "My story",
+      "text": "I approach challenges by understanding the business goals, the audience and the bigger picture. Then I develop solutions that balance creativity with business needs.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "My story",
+      "text": "My vision",
+      "kind": "Title"
+    },
+    {
+      "section": "My story",
+      "text": "I want to become someone businesses can rely on for creative direction, marketing strategy and long-term growth.",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "Experience",
+      "text": "Experience",
+      "kind": "Heading"
+    },
+    {
+      "section": "Expertise",
+      "text": "Expertise",
+      "kind": "Heading"
+    },
+    {
+      "section": "Expertise",
+      "text": "Marketing Strategy",
+      "kind": "Title"
+    },
+    {
+      "section": "Expertise",
+      "text": "Campaign planning and execution",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Creative direction",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Business growth strategy",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Brand & Graphic Design",
+      "kind": "Title"
+    },
+    {
+      "section": "Expertise",
+      "text": "Visual identities",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Social media graphics",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Video thumbnails",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Video & Motion",
+      "kind": "Title"
+    },
+    {
+      "section": "Expertise",
+      "text": "Reels, podcasts and brand stories",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Ad scripts and video editing",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Motion graphics and UI animation",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "AI-Assisted Web Design & Development",
+      "kind": "Title"
+    },
+    {
+      "section": "Expertise",
+      "text": "Responsive website design",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "AI-assisted development",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Landing pages and portfolios",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Tools I use",
+      "kind": "Title"
+    },
+    {
+      "section": "Expertise",
+      "text": "Ps",
+      "kind": "Text"
+    },
+    {
+      "section": "Expertise",
+      "text": "Photoshop",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Ai",
+      "kind": "Text"
+    },
+    {
+      "section": "Expertise",
+      "text": "Illustrator",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Lr",
+      "kind": "Text"
+    },
+    {
+      "section": "Expertise",
+      "text": "Lightroom",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Pr",
+      "kind": "Text"
+    },
+    {
+      "section": "Expertise",
+      "text": "Premiere Pro",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "Ae",
+      "kind": "Text"
+    },
+    {
+      "section": "Expertise",
+      "text": "After Effects",
+      "kind": "List item"
+    },
+    {
+      "section": "Expertise",
+      "text": "AI tools",
+      "kind": "List item"
+    },
+    {
+      "section": "Recognition",
+      "text": "Awards & Recognition",
+      "kind": "Heading"
+    },
+    {
+      "section": "Education",
+      "text": "Education",
+      "kind": "Heading"
+    },
+    {
+      "section": "Education",
+      "text": "2022 – 2024",
+      "kind": "Text"
+    },
+    {
+      "section": "Education",
+      "text": "BBA coursework in Marketing",
+      "kind": "Title"
+    },
+    {
+      "section": "Education",
+      "text": "Uttara Anwara Model College",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "Education",
+      "text": "2021",
+      "kind": "Text"
+    },
+    {
+      "section": "Education",
+      "text": "Higher Secondary Certificate",
+      "kind": "Title"
+    },
+    {
+      "section": "Education",
+      "text": "Kaligaon Government High School & College",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "Education",
+      "text": "2019",
+      "kind": "Text"
+    },
+    {
+      "section": "Education",
+      "text": "Secondary School Certificate",
+      "kind": "Title"
+    },
+    {
+      "section": "Education",
+      "text": "Kaligaon Government High School",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "Project invitation",
+      "text": "Have a project",
+      "kind": "Heading"
+    },
+    {
+      "section": "Project invitation",
+      "text": "in mind?",
+      "kind": "Text"
+    },
+    {
+      "section": "Project invitation",
+      "text": "Book a meeting",
+      "kind": "Link"
+    },
+    {
+      "section": "Footer",
+      "text": "Fahim Zaman",
+      "kind": "Paragraph"
+    },
+    {
+      "section": "Footer",
+      "text": "Freelance inquiries",
+      "kind": "Link"
+    },
+    {
+      "section": "Footer",
+      "text": "Quick Links",
+      "kind": "Heading"
+    },
+    {
+      "section": "Footer",
+      "text": "Home",
+      "kind": "Link"
+    },
+    {
+      "section": "Footer",
+      "text": "My Work",
+      "kind": "Link"
+    },
+    {
+      "section": "Footer",
+      "text": "About Me",
+      "kind": "Link"
+    },
+    {
+      "section": "Footer",
+      "text": "Fun",
+      "kind": "Link"
+    },
+    {
+      "section": "Footer",
+      "text": "Connect With Me",
+      "kind": "Heading"
+    },
+    {
+      "section": "Footer",
+      "text": "Mail",
+      "kind": "Text"
+    },
+    {
+      "section": "Footer",
+      "text": "WhatsApp",
+      "kind": "Text"
+    },
+    {
+      "section": "Footer",
+      "text": "Instagram",
+      "kind": "Text"
+    },
+    {
+      "section": "Footer",
+      "text": "Behance",
+      "kind": "Text"
+    },
+    {
+      "section": "Footer",
+      "text": "Work With Me",
+      "kind": "Heading"
+    },
+    {
+      "section": "Footer",
+      "text": "Book a meeting",
+      "kind": "Link"
+    },
+    {
+      "section": "Footer",
+      "text": "Email me",
+      "kind": "Link"
+    },
+    {
+      "section": "Footer",
+      "text": "Resume",
+      "kind": "Link"
+    },
+    {
+      "section": "Footer",
+      "text": "© 2026 Fahim Zaman.",
+      "kind": "Text"
+    },
+    {
+      "section": "Footer",
+      "text": "All rights reserved.",
+      "kind": "Text"
+    },
+    {
+      "section": "Footer",
+      "text": "Back to top",
+      "kind": "Link"
+    },
+    {
+      "section": "Resume reader",
+      "text": "Fahim Zaman",
+      "kind": "Link"
+    },
+    {
+      "section": "Resume reader",
+      "text": "Download PDF",
+      "kind": "Link"
+    },
+    {
+      "section": "Navigation",
+      "kind": "Vlog label",
+      "text": "Vlog"
+    }
+  ],
+  "categories": [
+    {
+      "title": "Video Editing",
+      "description": "",
+      "cover": {
+        "src": "/images/cover.webp",
+        "alt": ""
+      },
+      "projects": [
+        {
+          "title": "Selected work in motion",
+          "description": "A 16-second portfolio preview cut from Step Fast, KOLAB and MettaliX artwork. The edit moves from fashion to brand identity and finishes with a product campaign.",
+          "images": [],
+          "film": true,
+          "url": ""
+        }
+      ]
+    },
+    {
+      "title": "Graphic Design",
+      "description": "",
+      "cover": {
+        "src": "/images/17.webp",
+        "alt": ""
+      },
+      "projects": [
+        {
+          "title": "Step Fast · Retail campaign",
+          "description": "A shopping bag takes center stage in this fashion concept. Repeating the orange across the styling and backdrop keeps the white Step Fast mark in focus.",
+          "images": [
+            {
+              "src": "/images/17.webp",
+              "alt": "Step Fast · Retail campaign · 1"
+            }
+          ],
+          "film": false,
+          "url": ""
+        },
+        {
+          "title": "KOLAB · Science in print",
+          "description": "Two sides of an education leaflet. One leads with a student experiment, the other uses simple illustrations to introduce the subjects.",
+          "images": [
+            {
+              "src": "/images/5.webp",
+              "alt": "KOLAB · Science in print · 1"
+            }
+          ],
+          "film": false,
+          "url": ""
+        }
+      ]
+    },
+    {
+      "title": "Branding",
+      "description": "",
+      "cover": {
+        "src": "/images/4.webp",
+        "alt": ""
+      },
+      "projects": [
+        {
+          "title": "KOLAB · Visual identity",
+          "description": "A cobalt blue identity for a science classroom. The K mark and wordmark carry across stationery, staff clothing, ID badges and the classroom itself.",
+          "images": [
+            {
+              "src": "/images/4.webp",
+              "alt": ""
+            },
+            {
+              "src": "/images/2.webp",
+              "alt": ""
+            },
+            {
+              "src": "/images/1.webp",
+              "alt": ""
+            },
+            {
+              "src": "/images/3.webp",
+              "alt": ""
+            },
+            {
+              "src": "/images/6.webp",
+              "alt": ""
+            }
+          ],
+          "film": false,
+          "url": ""
+        }
+      ]
+    },
+    {
+      "title": "Social Media Design",
+      "description": "",
+      "cover": {
+        "src": "/images/9.webp",
+        "alt": ""
+      },
+      "projects": [
+        {
+          "title": "MettaliX · Special delivery",
+          "description": "A playful campaign about what arrives at your door. Each post puts the same cardboard box in a different setting, from the street to the unboxing.",
+          "images": [
+            {
+              "src": "/images/9.webp",
+              "alt": ""
+            },
+            {
+              "src": "/images/11.webp",
+              "alt": ""
+            },
+            {
+              "src": "/images/12.webp",
+              "alt": ""
+            },
+            {
+              "src": "/images/13.webp",
+              "alt": ""
+            }
+          ],
+          "film": false,
+          "url": ""
+        },
+        {
+          "title": "MettaliX · Heat control",
+          "description": "Two familiar symbols explain a grill feature at a glance. A keyboard key introduces control, and a traffic light shows three heat levels.",
+          "images": [
+            {
+              "src": "/images/15.webp",
+              "alt": ""
+            },
+            {
+              "src": "/images/8.webp",
+              "alt": ""
+            }
+          ],
+          "film": false,
+          "url": ""
+        }
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "company": "Techwitpro",
+      "description": "Techwitpro is a US-registered, design-driven marketing agency helping businesses grow through creative design and strategic marketing.",
+      "url": "",
+      "role": "Marketing Director & Video Editor",
+      "start": "October 2024",
+      "end": "",
+      "current": true,
+      "note": "",
+      "duties": "Develop and execute marketing strategies.\nPlan, launch and manage advertising campaigns.\nProvide creative direction and develop advertising scripts.\nProduce and edit videos for client brands."
+    },
+    {
+      "company": "Gray Lifestyle",
+      "description": "Gray Lifestyle is a Bangladeshi fashion brand specializing in contemporary clothing.",
+      "url": "",
+      "role": "Marketing Director",
+      "start": "2025",
+      "end": "",
+      "current": true,
+      "note": "Through Techwitpro",
+      "duties": "Lead the brand’s marketing strategy and execution.\nPlan seasonal campaigns and promotional activities.\nOversee brand communication and creative direction.\nDesign social media content and edit promotional videos."
+    },
+    {
+      "company": "MettaliX",
+      "description": "MettaliX is a product innovation brand that creates unique, practical steel products designed to simplify everyday life.",
+      "url": "https://mettalix.shop",
+      "role": "Founder",
+      "start": "",
+      "end": "",
+      "current": true,
+      "note": "",
+      "duties": "Lead product development and business strategy.\nIdentify everyday problems and develop practical solutions.\nBuild brand identity and market positioning.\nManage marketing, sales and business operations.\nDesign social media posts and edit product and promotional videos."
+    },
+    {
+      "company": "Foreign Step",
+      "description": "Foreign Step is a visa and immigration consultancy helping individuals pursue international opportunities.",
+      "url": "",
+      "role": "Freelance Graphic Designer & Video Editor",
+      "start": "2025",
+      "end": "2026",
+      "current": false,
+      "note": "",
+      "duties": "Provided branding and marketing direction.\nDesigned social media graphics and promotional materials.\nEdited videos for digital marketing campaigns.\nMaintained visual consistency across brand communications."
+    }
+  ],
+  "albums": [
+    {
+      "title": "Travel",
+      "description": "I love visiting new places, meeting new people and learning about different cultures. I’m always up for a spontaneous trip, especially with good company.",
+      "images": [
+        {
+          "src": "/images/sample-0.webp",
+          "alt": "A red jeep in the hills"
+        },
+        {
+          "src": "/images/sample-2.webp",
+          "alt": "A boat at sunset"
+        },
+        {
+          "src": "/images/sample-4.webp",
+          "alt": "A path through bamboo"
+        }
+      ]
+    },
+    {
+      "title": "Food",
+      "description": "I love eating, but I also love being the person behind the stove. Whenever I try something delicious, I get curious about how I can make it myself.",
+      "images": [
+        {
+          "src": "/images/sample-1.webp",
+          "alt": "Fuchka with tamarind water"
+        },
+        {
+          "src": "/images/sample-3.webp",
+          "alt": "Tea at a roadside stall"
+        },
+        {
+          "src": "/images/sample-5.webp",
+          "alt": "Kebabs on the grill"
+        }
+      ]
+    },
+    {
+      "title": "Photography",
+      "description": "Photography has been one of my biggest passions since childhood. I’m that person who stops in the middle of a walk just to take a picture.",
+      "images": [
+        {
+          "src": "/images/sample-6.webp",
+          "alt": "A yellow umbrella in the rain"
+        },
+        {
+          "src": "/images/sample-8.webp",
+          "alt": "An archway in black and white"
+        },
+        {
+          "src": "/images/sample-10.webp",
+          "alt": "A cat at the window"
+        }
+      ]
+    },
+    {
+      "title": "Arts",
+      "description": "Sketching and painting have been a part of my life since childhood. I still enjoy sitting down with a pencil and letting my imagination take over.",
+      "images": [
+        {
+          "src": "/images/sample-7.webp",
+          "alt": "A rickshaw in gouache"
+        },
+        {
+          "src": "/images/sample-9.webp",
+          "alt": "A street in blue ink"
+        },
+        {
+          "src": "/images/sample-11.webp",
+          "alt": "An orange sun over blue hills"
+        }
+      ]
+    }
+  ],
+  "awards": [
+    {
+      "file": "brand-builder",
+      "alt": "Fahim holding his Brand Builder Award at WitEscape",
+      "title": "Brand Builder Award",
+      "credit": "Techwitpro · 2025",
+      "src": "/images/brand-builder.webp"
+    },
+    {
+      "file": "gray-leadership",
+      "alt": "Fahim receiving the certificate and trophy at the Gray Leadership Conference",
+      "title": "Certificate of Brand Excellence",
+      "credit": "Gray Lifestyle · 2026",
+      "src": "/images/gray-leadership.webp"
+    },
+    {
+      "file": "witescape",
+      "alt": "Two photographs from the Brand Builder Award presentation in Cox’s Bazar",
+      "title": "Award presentation",
+      "credit": "Techwitpro · WitEscape 2026",
+      "src": "/images/witescape.webp"
+    }
+  ],
+  "roles": [
+    "Marketing Strategy",
+    "Video Editing",
+    "Branding",
+    "Graphic Design"
+  ],
+  "art": {
+    "FM logo": {
+      "src": "/images/favicon.svg",
+      "alt": ""
+    },
+    "Work portrait": {
+      "src": "/images/profile.webp",
+      "alt": ""
+    },
+    "About portrait": {
+      "src": "/images/fahim-portrait.webp",
+      "alt": ""
+    },
+    "Background line art": {
+      "src": "/images/ribbon.svg",
+      "alt": ""
+    },
+    "Portrait accent": {
+      "src": "/images/portrait-accent.svg",
+      "alt": ""
+    },
+    "Marketing icon": {
+      "src": "/images/expertise-strategy.svg",
+      "alt": ""
+    },
+    "Design icon": {
+      "src": "/images/expertise-identity.svg",
+      "alt": ""
+    },
+    "Editing icon": {
+      "src": "/images/expertise-motion.svg",
+      "alt": ""
+    },
+    "Web design icon": {
+      "src": "/images/web-design.svg",
+      "alt": ""
+    }
+  },
+  "social": {
+    "WhatsApp": "https://wa.me/8801897581549",
+    "Instagram": "https://www.instagram.com/fahimzaman550/",
+    "Behance": "https://www.behance.net/fahimzaman550"
+  },
+  "theme": {
+    "accent": "#deff40",
+    "heading": "#f7f7f7",
+    "body": "#bcbdbb"
+  },
+  "email": "fahimzaman550@gmail.com",
+  "placeholders": {
+    "name": "Full name",
+    "email": "you@company.com",
+    "details": "Tell me about your project and what you’d like to discuss."
+  },
+  "resume": {
+    "mode": "original",
+    "title": "Fahim Zaman",
+    "position": "Marketing Director, Video Editor & Brand Designer",
+    "intro": "I help businesses grow and build strong brands.",
+    "location": "Dhaka, Bangladesh",
+    "email": "fahimzaman550@gmail.com",
+    "experience": "Techwitpro | Marketing Director & Video Editor | October 2024 – Present\nDevelop and execute marketing strategies.\nPlan, launch and manage advertising campaigns.\nProvide creative direction and develop advertising scripts.\nProduce and edit videos for client brands.\n\nGray Lifestyle | Marketing Director | 2025 – Present\nLead the brand’s marketing strategy and execution.\nPlan seasonal campaigns and promotional activities.\nOversee brand communication and creative direction.\nDesign social media content and edit promotional videos.\n\nMettaliX | Founder | Present\nLead product development and business strategy.\nIdentify everyday problems and develop practical solutions.\nBuild brand identity and market positioning.\nManage marketing, sales and business operations.\nDesign social media posts and edit product and promotional videos.\n\nForeign Step | Freelance Graphic Designer & Video Editor | 2025 – 2026\nProvided branding and marketing direction.\nDesigned social media graphics and promotional materials.\nEdited videos for digital marketing campaigns.\nMaintained visual consistency across brand communications.\n\nShohochor Marketing Agency | Freelance Graphic Designer | 2023 – 2024",
+    "skills": "Marketing strategy, brand identity, social media design, video editing, motion graphics and AI-assisted web design and development.",
+    "tools": "Premiere Pro, After Effects, Photoshop, Illustrator, Lightroom and AI tools",
+    "awards": "Brand Builder Award, Techwitpro, 2025\nCertificate of Brand Excellence, Gray Lifestyle, 2026",
+    "education": "BBA coursework in Marketing, Uttara Anwara Model College, 2022–2024\nHSC, 2021\nKaligaon Government High School & College\nSSC, 2019\nKaligaon Government High School",
+    "languages": "Bangla (native)\nHindi (conversational)\nEnglish (conversational)",
+    "pdf": ""
+  }
+}

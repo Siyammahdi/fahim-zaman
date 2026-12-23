@@ -1,0 +1,88 @@
+.cv {
+  background: white;
+  color: #20272c;
+  text-align: left;
+  max-width: 840px;
+  margin: auto;
+  padding: 6%;
+  font:
+    15px/1.48 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.cv :is(h1, h2, h3, p) {
+  margin: 0 0 8px;
+  font-family: inherit;
+  letter-spacing: normal;
+  line-height: 1.35;
+  color: inherit;
+}
+.cv h1 {
+  font-size: 2.45em;
+  letter-spacing: -0.05em;
+}
+.cv h2 {
+  font-size: 1.24em;
+  color: #255149;
+  border-top: 1px solid #bfcbc7;
+  padding-top: 12px;
+}
+.cv h3 {
+  font-size: 1.05em;
+}
+.cv p {
+  white-space: pre-line;
+}
+.cv .metadata {
+  margin-bottom: 14px;
+  color: #4b585b;
+}
+.cv-columns {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+  gap: 5%;
+  margin-top: 22px;
+}
+.cv section {
+  margin: 0 0 20px;
+  break-inside: avoid;
+}
+@media screen and (max-width: 650px) {
+  .cv-columns {
+    display: block;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body.in-resume,
+  body.in-resume :is(.resume-reader, .resume-paper) {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+  body.in-resume .resume-reader-bar,
+  body.in-resume .resume-paper > a {
+    display: none !important;
+  }
+  .cv {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    font:
+      9pt/1.22 Arial,
+      sans-serif;
+  }
+  .cv p {
+    margin-bottom: 4px;
+  }
+  .cv section {
+    margin-bottom: 12px;
+  }
+}
