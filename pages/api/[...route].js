@@ -5,8 +5,8 @@ import { timingSafeEqual, createHash } from 'node:crypto';
 import { existsSync, statSync, createReadStream, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { account, credentials, database, local, sql, derive, rand } from '../../lib/storage.mjs';
-import { loadContent } from '../../lib/store';
+import { account, credentials, database, dataDir, uploadsDir, sql, derive, rand } from '../../lib/storage.mjs';
+import { loadContent, parseOrigin } from '../../lib/store';
 import base from '../../lib/content.json';
 import Journal from '../../lib/journal';
 import { embedURL } from '../../lib/links';
@@ -195,8 +195,10 @@ function validate(x) {
   if (x.resume.mode === 'upload' && !x.resume.pdf) fail(400, 'Choose a PDF first.');
 }
 
-const notifyTo =
-  (process.env.RESEND_API_KEY && process.env.MEETING_FROM && process.env.MEETING_EMAIL) || '';
+const resendKey = process.env.RESEND_API_KEY?.trim() || '';
+const meetingFrom = process.env.MEETING_FROM?.trim() || '';
+const meetingEmail = process.env.MEETING_EMAIL?.trim() || '';
+const notifyTo = (resendKey && meetingFrom && meetingEmail) || '';
 async function notify(id, name, email, details) {
   if (!notifyTo) return;
   let status = 'Failed';
@@ -207,10 +209,10 @@ async function notify(id, name, email, details) {
       signal: AbortSignal.timeout(9000),
       headers: {
         'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + process.env.RESEND_API_KEY,
+        Authorization: 'Bearer ' + resendKey,
       },
       body: JSON.stringify({
-        from: process.env.MEETING_FROM,
+        from: meetingFrom,
         to: [notifyTo],
         reply_to: email,
         subject: 'Portfolio meeting request',
@@ -228,8 +230,8 @@ export default async function handler(req, res) {
   try {
     const db = database(),
       a = account();
-    const route = '/api/' + req.query.route.join('/');
-    const token = digest(req.cookies.fzstudio || '');
+    const route = '/api/' + (Array.isArray(req.query.route) ? req.query.route.join('/') : '');
+    const token = digest(req.cookies?.fzstudio || '');
     const auth = !!(
       a &&
       sql('SELECT token FROM sessions WHERE token=? AND salt=? AND expires>?').get(
@@ -240,8 +242,12 @@ export default async function handler(req, res) {
     );
     const ready = auth && !a.first;
     const host = req.headers.host || '';
-    const url = process.env.PORTFOLIO_URL ? new URL(process.env.PORTFOLIO_URL) : null;
-    const secure = url?.protocol === 'https:' || !!req.socket.encrypted;
+    const url = parseOrigin(process.env.PORTFOLIO_URL);
+    const secure =
+      url?.protocol === 'https:' ||
+      !!req.socket?.encrypted ||
+      ((process.env.VERCEL === '1' || process.env.TRUST_PROXY === '1') &&
+        req.headers['x-forwarded-proto'] === 'https');
     const cookie = (value, life) =>
       'fzstudio=' +
       value +
@@ -256,7 +262,7 @@ export default async function handler(req, res) {
         const entry = sql('SELECT private FROM files WHERE id=?').get(route);
         if (!entry || (entry.private && !ready)) fail(404, 'Not found.');
         res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'self'");
-        return await file(req, res, path.join(local, 'uploads', path.basename(route)));
+        return await file(req, res, path.join(uploadsDir(), path.basename(route)));
       }
       if (!ready) fail(401, 'Sign in again.');
       if (route === '/api/studio') return json(loadContent(true));
@@ -294,7 +300,7 @@ export default async function handler(req, res) {
       if (!['mp4', 'webm'].includes(ext) && buf.length > 12 * 1024 * 1024)
         fail(413, 'Maximum file size is 12 MB.');
       const src = '/api/uploads/' + createHash('sha256').update(buf).digest('hex') + '.' + ext;
-      writeFileSync(path.join(local, src.slice(5)), buf, { mode: 0o600 });
+      writeFileSync(path.join(dataDir(), src.slice(5)), buf, { mode: 0o600 });
       sql('INSERT OR IGNORE INTO files VALUES(?,1)').run(src);
       return json({ src });
     }
@@ -429,6 +435,7 @@ export default async function handler(req, res) {
       res.destroy();
       return;
     }
+    if (!e.status) console.error('API error:', e);
     res.statusCode = e.status || 500;
     return res.json({ error: e.status ? e.message : 'Could not complete the request.' });
   }
