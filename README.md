@@ -28,6 +28,41 @@ The admin command creates an account on the current server and prints a one-time
 
 ## Production
 
+### Vercel (Turso + Vercel Blob)
+
+Vercel's filesystem is ephemeral, so production storage lives outside the
+deployment:
+
+1. Create a [Turso](https://turso.tech) database and set `TURSO_DATABASE_URL`
+   and `TURSO_AUTH_TOKEN` in the Vercel project (Production). The account,
+   content, sessions and inbox are stored there; tables are created on first
+   use and the starter content is served until the first dashboard save.
+2. Create a **private** Vercel Blob store and connect it to the project.
+   Vercel adds `BLOB_READ_WRITE_TOKEN` automatically. The browser uploads
+   directly to Blob (file bytes never pass through a Vercel Function, so the
+   12 MB image/PDF and 40 MB video limits still work), and files are served
+   through `/api/uploads/...` so draft uploads stay admin-only and published
+   files become public, exactly as with local storage.
+3. Set `PORTFOLIO_URL` to the exact public origin including https, and set
+   `CRON_SECRET` to a long random value. `vercel.json` schedules a daily
+   keep-alive cron (`/api/cron/keepalive`) that runs one small query so the
+   free Turso database is not archived for inactivity.
+4. Create the admin account against the production database from your own
+   machine: put `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env.local`,
+   run `npm run admin`, check the printed database host is your Turso host,
+   then sign in at `https://your-domain.example/admin` with the temporary
+   password and change it. `npm run admin -- --reset` replaces the login and
+   revokes all sessions. Keep the token out of git and chat.
+5. Deploy. Published changes are visible on the next page load without
+   rebuilding.
+
+Without the Turso/Blob env vars the app falls back to a local libSQL file and
+local uploads folder (below), so local development and tests need no cloud
+accounts. Do not rely on that fallback on Vercel: edits and uploads there are
+lost when the instance is replaced.
+
+### Self-hosted Node server
+
 Stop the development server before building. For a fresh production server install first, set the environment variables, then run the admin command once on the host that owns the data directory.
 
 ```sh
@@ -37,11 +72,11 @@ npm test
 npm start
 ```
 
-- Use a Node server with one writable, persistent filesystem. SQLite is included with Node. A static file host or a server that discards its disk between requests cannot store edits. This project runs from the domain root.
+- Use a Node server with one writable, persistent filesystem. This project runs from the domain root.
 - Copy .env.example to .env.local or use server environment variables. Set PORTFOLIO_URL to the exact public origin, including https, for canonical URLs, cookies and form submissions. For ordinary local testing leave it unset. Restart after changing settings. Use an HTTPS reverse proxy in production. Set its upload limit above 40 MB. Only set TRUST_PROXY=1 when the proxy overwrites X-Real-IP and direct connections are blocked.
-- By default data/ holds the SQLite database and uploads. Set PORTFOLIO_DATA to a persistent absolute folder outside public/ when hosting. Use the same path for the admin command and the running server. Before upgrades stop the server and back up the entire data folder, including any SQLite sidecar files. Keep it private.
+- By default data/ holds the libSQL database file and uploads. Set PORTFOLIO_DATA to a persistent absolute folder outside public/ when hosting. Use the same path for the admin command and the running server. Before upgrades stop the server and back up the entire data folder, including any SQLite sidecar files. Keep it private.
 - Booking requests go into Dashboard → Inbox. To also send notifications supply RESEND_API_KEY, MEETING_FROM (a verified sender), and MEETING_EMAIL (your destination). Without all three no outgoing notification is attempted. Accepted means the provider accepted the message. Check the inbox for failed notifications. No live mail credentials are included.
-- The starter site includes six sample Vlog entries and sample Fun albums. Review them before public launch. Changes made only inside a separate browser preview are not bundled. All saved dashboard edits here are stored on your server. Use Save changes before leaving the page. Published changes are visible on the next page load without rebuilding.
+- The starter site includes six sample Vlog entries and sample Fun albums. Review them before public launch. Changes made only inside a separate browser preview are not bundled. All saved dashboard edits are stored in the database (Turso on Vercel, the local file when self-hosted). Use Save changes before leaving the page. Published changes are visible on the next page load without rebuilding.
 - Vlog → Posts supports articles, photos and videos. Set Visibility to Draft to keep a post private. Design and Topics control its appearance and filters. The SEO tab supports a custom slug, search title, description and alt text. Posts render on the server at /vlog/[slug]. The sitemap and robots file are generated dynamically.
 - In Page text, click a line in the page preview or use Find text. Change the logo, award photos, and portraits in Photos & logo. Resume supports the bundled PDF, an uploaded PDF, or editable text with Print / Save PDF.
 - All supplied fonts, images, icons, resume files and the MP4 reel are local under public/images. Uploaded images and PDFs can be up to 12 MB each. Videos can be MP4 or WebM up to 40 MB. For widest browser support use MP4 with H.264 and AAC. External social destinations and optional embeds use their providers. Use uploads for self-contained playback.
@@ -49,8 +84,8 @@ npm start
 ## Source and tests
 
 - pages/ contains the Next.js page routes and API handler. components/ renders the page and SEO head.
-- client/ contains the interactive portfolio, gallery, dashboard, image editor and preview logic. lib/ contains page templates, initial content, Vlog renderer and SQLite storage. Edit seed content before the first dashboard save. After that the database takes priority.
-- npm run check scans local asset references. npm test starts the built app on a temporary port, uses a fresh temporary database, checks public pages and protected editing, uploads, publish flows, draft visibility, video range requests and the inbox, then cleans up. It disables outgoing email.
+- client/ contains the interactive portfolio, gallery, dashboard, image editor and preview logic. lib/ contains page templates, initial content, Vlog renderer and storage (Turso/libSQL database, Vercel Blob or local uploads). Edit seed content before the first dashboard save. After that the database takes priority.
+- npm run check scans local asset references. npm test starts the built app on a temporary port, uses a fresh temporary local database, checks public pages and protected editing, uploads, publish flows, draft visibility, video range requests and the inbox, then cleans up. It disables outgoing email.
 - package-lock.json pins the dependencies. vendor/ contains original npm package archives with their bundled licenses. No downloaded build output, .env.local or node_modules are required in this archive.
 
 ## Work galleries and Expertise

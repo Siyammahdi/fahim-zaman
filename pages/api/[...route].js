@@ -5,10 +5,26 @@ import { timingSafeEqual, createHash } from 'node:crypto';
 import { existsSync, statSync, createReadStream, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { account, credentials, database, dataDir, uploadsDir, sql, derive, rand } from '../../lib/storage.mjs';
+import { Readable } from 'node:stream';
+import { handleUpload } from '@vercel/blob/client';
+import { get as blobGet, head as blobHead, del as blobDel } from '@vercel/blob';
+import {
+  account,
+  credentials,
+  dataDir,
+  uploadsDir,
+  derive,
+  rand,
+  query,
+  one,
+  run,
+  writeTx,
+  blobConfigured,
+} from '../../lib/storage.mjs';
 import { loadContent, parseOrigin } from '../../lib/store';
 import base from '../../lib/content.json';
 import Journal from '../../lib/journal';
+import { ensureJournal } from '../../lib/seed';
 import { embedURL } from '../../lib/links';
 
 export const config = { api: { bodyParser: false, responseLimit: false } };
@@ -72,7 +88,8 @@ async function body(req, max) {
   return Buffer.concat(chunks);
 }
 
-function checkMedia(src, kind) {
+const uploadPattern = /^\/api\/uploads\/[a-f0-9]{64}\.(png|webp|jpg|gif|pdf|mp4|webm)$/;
+function checkMediaShape(src, kind, refs) {
   if (!src) return;
   const prefix = src.startsWith('/images/') ? '/images/' : '/api/uploads/';
   const file = src.slice(prefix.length);
@@ -84,14 +101,84 @@ function checkMedia(src, kind) {
     ).test(file)
   )
     fail(400, 'Invalid local media reference.');
-  if (
-    prefix === '/images/'
-      ? !existsSync(path.join(pub, 'images', file))
-      : !sql('SELECT id FROM files WHERE id=?').get(src)
-  )
-    fail(400, 'Missing media. Re-upload the file.');
+  refs.push(src);
 }
-function validate(x) {
+async function checkMediaExist(refs) {
+  const uploads = [...new Set(refs.filter((src) => src.startsWith('/api/uploads/')))];
+  for (const src of refs)
+    if (src.startsWith('/images/') && !existsSync(path.join(pub, 'images', src.slice(8))))
+      fail(400, 'Missing media. Re-upload the file.');
+  if (!uploads.length) return;
+  const found = new Set(
+    (
+      await query(
+        'SELECT id FROM files WHERE id IN (' + uploads.map(() => '?').join(',') + ')',
+        uploads,
+      )
+    ).map((row) => row.id),
+  );
+  if (uploads.some((src) => !found.has(src))) fail(400, 'Missing media. Re-upload the file.');
+}
+// Magic-byte sniffing shared by the local upload route and the Blob
+// registration route. head is the first bytes, tail the last bytes (PDF EOF).
+function sniffExt(head, tail) {
+  let ext;
+  if (
+    /^GIF8[79]a$/.test(head.toString('latin1', 0, 6)) &&
+    head.length > 13 &&
+    head.readUInt16LE(6) * head.readUInt16LE(8) <= 42000000
+  )
+    ext = 'gif';
+  if (head.slice(0, 8).toString('hex') === '89504e470d0a1a0a') ext = 'png';
+  if (head.slice(0, 3).toString('hex') === 'ffd8ff') ext = 'jpg';
+  if (head.toString('ascii', 0, 4) === 'RIFF' && head.toString('ascii', 8, 12) === 'WEBP')
+    ext = 'webp';
+  if (head.toString('ascii', 0, 5) === '%PDF-' && tail.includes('%%EOF')) ext = 'pdf';
+  if (head.toString('ascii', 4, 8) === 'ftyp') ext = 'mp4';
+  if (head.subarray(0, 4).toString('hex') === '1a45dfa3') ext = 'webm';
+  return ext;
+}
+const uploadLimit = (ext) => (['mp4', 'webm'].includes(ext) ? 40 : 12) * 1024 * 1024;
+async function streamToBuffer(stream, max) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of Readable.fromWeb(stream)) {
+    total += chunk.length;
+    if (total > max) break;
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+// Serves an uploaded file stored in the private Vercel Blob store. The
+// caller has already applied the same private/session checks as for local
+// files, so draft uploads stay admin-only and published ones are public.
+async function serveBlob(req, res, pathname, ext) {
+  if (req.method === 'HEAD') {
+    const meta = await blobHead(pathname).catch(() => null);
+    if (!meta) fail(404, 'File not found.');
+    res.setHeader('Content-Type', mime('x.' + ext));
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Content-Length', meta.size);
+    return res.end();
+  }
+  const range = req.headers.range;
+  const result = await blobGet(pathname, {
+    access: 'private',
+    headers: range ? { Range: range } : undefined,
+  }).catch(() => null);
+  if (!result || result.statusCode !== 200 || !result.stream) fail(404, 'File not found.');
+  const contentRange = result.headers.get('content-range');
+  if (contentRange) {
+    res.statusCode = 206;
+    res.setHeader('Content-Range', contentRange);
+  }
+  res.setHeader('Content-Type', mime('x.' + ext));
+  res.setHeader('Accept-Ranges', 'bytes');
+  const length = result.headers.get('content-length');
+  if (length) res.setHeader('Content-Length', length);
+  await pipeline(Readable.fromWeb(result.stream), res);
+}
+async function validate(x) {
   if (
     !x ||
     typeof x !== 'object' ||
@@ -111,15 +198,16 @@ function validate(x) {
   )
     fail(400, 'Incomplete portfolio.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email)) fail(400, 'Check the public email address.');
+  const mediaRefs = [];
   function walk(obj, depth = 0) {
     if (depth > 10) fail(400, 'Invalid content.');
     if (typeof obj === 'string' && obj.length > 40000) fail(400, 'One field is too long.');
     if (obj && typeof obj === 'object') {
       for (const [key, value] of Object.entries(obj)) {
         if (['__proto__', 'prototype', 'constructor'].includes(key)) fail(400, 'Invalid field.');
-        if (key === 'video') checkMedia(value, 'video');
-        if (key === 'src') checkMedia(value);
-        if (key === 'pdf') checkMedia(value, 'pdf');
+        if (key === 'video') checkMediaShape(value, 'video', mediaRefs);
+        if (key === 'src') checkMediaShape(value, undefined, mediaRefs);
+        if (key === 'pdf') checkMediaShape(value, 'pdf', mediaRefs);
         if ((key === 'url' || obj === x.social) && value && !/^https:\/\/[^\s]+$/.test(value))
           fail(400, 'Use a complete https:// link.');
         walk(value, depth + 1);
@@ -139,6 +227,7 @@ function validate(x) {
   )
     fail(400, 'Check the expertise cards.');
   walk(x);
+  await checkMediaExist(mediaRefs);
   Work.prepare(x);
   for (const category of x.categories) {
     if (!category.title?.trim() || !Array.isArray(category.projects))
@@ -221,24 +310,23 @@ async function notify(id, name, email, details) {
     });
     if (res.ok && (await res.json()).id) status = 'Accepted';
   } catch {}
-  sql('UPDATE mail SET delivery=? WHERE id=?').run(status, id);
+  await run('UPDATE mail SET delivery=? WHERE id=?', [status, id]);
 }
 const digest = (t) => createHash('sha256').update(t).digest('hex');
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const json = (value) => res.json(value);
   try {
-    const db = database(),
-      a = account();
+    const a = await account();
     const route = '/api/' + (Array.isArray(req.query.route) ? req.query.route.join('/') : '');
     const token = digest(req.cookies?.fzstudio || '');
     const auth = !!(
       a &&
-      sql('SELECT token FROM sessions WHERE token=? AND salt=? AND expires>?').get(
+      (await one('SELECT token FROM sessions WHERE token=? AND salt=? AND expires>?', [
         token,
         a.salt,
         Date.now(),
-      )
+      ]))
     );
     const ready = auth && !a.first;
     const host = req.headers.host || '';
@@ -255,21 +343,28 @@ export default async function handler(req, res) {
       life +
       (secure ? '; Secure' : '');
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (route === '/api/site') return json(loadContent());
+      if (route === '/api/site') return json(await loadContent());
       if (route === '/api/session')
-        return json(auth ? { user: a.login, first: !!a.first } : { setup: !a });
-      if (/^\/api\/uploads\/[a-f0-9]{64}\.(png|webp|jpg|gif|pdf|mp4|webm)$/.test(route)) {
-        const entry = sql('SELECT private FROM files WHERE id=?').get(route);
+        return json({
+          ...(auth ? { user: a.login, first: !!a.first } : { setup: !a }),
+          blob: blobConfigured(),
+        });
+      if (uploadPattern.test(route)) {
+        const entry = await one('SELECT private, url FROM files WHERE id=?', [route]);
         if (!entry || (entry.private && !ready)) fail(404, 'Not found.');
         res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'self'");
+        if (entry.url) {
+          if (!blobConfigured()) fail(404, 'Not found.');
+          return await serveBlob(req, res, entry.url, route.split('.').pop());
+        }
         return await file(req, res, path.join(uploadsDir(), path.basename(route)));
       }
       if (!ready) fail(401, 'Sign in again.');
-      if (route === '/api/studio') return json(loadContent(true));
+      if (route === '/api/studio') return json(await loadContent(true));
       if (route === '/api/inbox')
         return json({
           destination: notifyTo,
-          messages: sql('SELECT * FROM mail ORDER BY id DESC').all(),
+          messages: await query('SELECT * FROM mail ORDER BY id DESC'),
         });
       fail(404, 'Unknown route.');
     }
@@ -279,29 +374,100 @@ export default async function handler(req, res) {
     const ip =
       (process.env.TRUST_PROXY === '1' ? req.headers['x-real-ip'] : null) || req.socket.remoteAddress;
     if (quota.size > 250) for (const [key, v] of quota) if (v.until < Date.now()) quota.delete(key);
+    if (route === '/api/upload-token' || route === '/api/upload-complete') {
+      // Direct-to-Blob uploads: file bytes never pass through this function
+      // (Vercel rejects request bodies over 4.5 MB). The browser first gets
+      // a scoped client token here, uploads straight to the private Blob
+      // store, then registers the finished upload for verification.
+      if (!ready) fail(401, 'Sign in with your updated account.');
+      if (!blobConfigured()) fail(400, 'Blob storage is not configured.');
+      let payload;
+      try {
+        payload = JSON.parse(await body(req, 24000));
+      } catch {
+        fail(400, 'Invalid request.');
+      }
+      if (route === '/api/upload-token') {
+        try {
+          const result = await handleUpload({
+            request: req,
+            body: payload,
+            onBeforeGenerateToken: async (pathname) => {
+              const match = /^uploads\/[a-f0-9]{64}\.(png|webp|jpg|gif|pdf|mp4|webm)$/.exec(
+                pathname,
+              );
+              if (!match) throw Error('Invalid upload name.');
+              const ext = match[1];
+              return {
+                allowedContentTypes: [mime('x.' + ext)],
+                maximumSizeInBytes: uploadLimit(ext),
+                addRandomSuffix: false,
+                allowOverwrite: true,
+              };
+            },
+          });
+          return json(result);
+        } catch (e) {
+          fail(400, e.message || 'Could not start the upload.');
+        }
+      }
+      const pathname = String(payload?.pathname || '');
+      const match = /^uploads\/([a-f0-9]{64})\.(png|webp|jpg|gif|pdf|mp4|webm)$/.exec(pathname);
+      if (!match) fail(400, 'Invalid upload name.');
+      const ext = match[2];
+      const meta = await blobHead(pathname).catch(() => null);
+      if (!meta) fail(400, 'Upload not found. Try again.');
+      const reject = async (message) => {
+        await blobDel(pathname).catch(() => {});
+        fail(400, message);
+      };
+      if (meta.size > uploadLimit(ext))
+        await reject(
+          ['mp4', 'webm'].includes(ext)
+            ? 'Maximum file size is 40 MB.'
+            : 'Maximum file size is 12 MB.',
+        );
+      const headResult = await blobGet(pathname, {
+        access: 'private',
+        headers: { Range: 'bytes=0-8191' },
+      }).catch(() => null);
+      if (!headResult?.stream) fail(400, 'Upload not found. Try again.');
+      const head = await streamToBuffer(headResult.stream, 8192);
+      let tail = head;
+      if (ext === 'pdf') {
+        const tailResult = await blobGet(pathname, {
+          access: 'private',
+          headers: { Range: 'bytes=' + Math.max(0, meta.size - 4096) + '-' },
+        }).catch(() => null);
+        if (tailResult?.stream) tail = await streamToBuffer(tailResult.stream, 4096);
+      }
+      if (sniffExt(head, tail) !== ext) await reject('Unsupported upload.');
+      const src = '/api/' + pathname;
+      // Re-uploading the same file keeps its current private/public state,
+      // matching the local upload route.
+      await run(
+        'INSERT INTO files(id,private,url) VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET url=excluded.url',
+        [src, pathname],
+      );
+      return json({ src });
+    }
     if (route === '/api/upload') {
       if (!ready) fail(401, 'Sign in with your updated account.');
+      if (blobConfigured())
+        fail(400, 'Uploads go directly to Blob storage in this deployment.');
       const buf = await body(req, 40 * 1024 * 1024);
-      let ext;
-      if (
-        /^GIF8[79]a$/.test(buf.toString('latin1', 0, 6)) &&
-        buf.length > 13 &&
-        buf.readUInt16LE(6) * buf.readUInt16LE(8) <= 42000000
-      )
-        ext = 'gif';
-      if (buf.slice(0, 8).toString('hex') === '89504e470d0a1a0a') ext = 'png';
-      if (buf.slice(0, 3).toString('hex') === 'ffd8ff') ext = 'jpg';
-      if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP')
-        ext = 'webp';
-      if (buf.toString('ascii', 0, 5) === '%PDF-' && buf.slice(-4096).includes('%%EOF')) ext = 'pdf';
-      if (buf.toString('ascii', 4, 8) === 'ftyp') ext = 'mp4';
-      if (buf.subarray(0, 4).toString('hex') === '1a45dfa3') ext = 'webm';
+      const ext = sniffExt(buf, buf.slice(-4096));
       if (!ext) fail(400, 'Unsupported upload.');
-      if (!['mp4', 'webm'].includes(ext) && buf.length > 12 * 1024 * 1024)
-        fail(413, 'Maximum file size is 12 MB.');
+      if (buf.length > uploadLimit(ext))
+        fail(
+          413,
+          ['mp4', 'webm'].includes(ext)
+            ? 'Maximum file size is 40 MB.'
+            : 'Maximum file size is 12 MB.',
+        );
       const src = '/api/uploads/' + createHash('sha256').update(buf).digest('hex') + '.' + ext;
       writeFileSync(path.join(dataDir(), src.slice(5)), buf, { mode: 0o600 });
-      sql('INSERT OR IGNORE INTO files VALUES(?,1)').run(src);
+      await run('INSERT OR IGNORE INTO files(id,private) VALUES(?,1)', [src]);
       return json({ src });
     }
     if (req.headers['content-type'] !== 'application/json') fail(400, 'JSON expected.');
@@ -325,13 +491,10 @@ export default async function handler(req, res) {
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
       )
         fail(400, 'Check your name, email and message.');
-      const id = sql('INSERT INTO mail (name,email,details,created,delivery) VALUES (?,?,?,?,?)').run(
-        name,
-        email,
-        details,
-        new Date().toISOString(),
-        notifyTo ? 'Sending' : 'Inbox only',
-      ).lastInsertRowid;
+      const { lastInsertRowid: id } = await run(
+        'INSERT INTO mail (name,email,details,created,delivery) VALUES (?,?,?,?,?)',
+        [name, email, details, new Date().toISOString(), notifyTo ? 'Sending' : 'Inbox only'],
+      );
       await notify(id, name, email, details);
       return json({ received: true });
     }
@@ -342,18 +505,18 @@ export default async function handler(req, res) {
       if (
         !timingSafeEqual(key, Buffer.from(a.hash, 'hex')) ||
         data.user !== a.login ||
-        a.salt !== account().salt
+        a.salt !== (await account())?.salt
       )
         fail(401, 'Incorrect login ID or password.');
       const sid = rand();
-      sql('DELETE FROM sessions WHERE expires<=?').run(Date.now());
-      sql('INSERT INTO sessions VALUES(?,?,?)').run(digest(sid), Date.now() + 28800000, a.salt);
+      await run('DELETE FROM sessions WHERE expires<=?', [Date.now()]);
+      await run('INSERT INTO sessions VALUES(?,?,?)', [digest(sid), Date.now() + 28800000, a.salt]);
       quota.delete('signin' + ip);
       res.setHeader('Set-Cookie', cookie(sid, 28800));
       return json({ user: a.login, first: !!a.first });
     }
     if (route === '/api/logout') {
-      sql('DELETE FROM sessions WHERE token=?').run(token);
+      await run('DELETE FROM sessions WHERE token=?', [token]);
       res.setHeader('Set-Cookie', cookie('', 0));
       return json({ ok: true });
     }
@@ -368,7 +531,7 @@ export default async function handler(req, res) {
       )
         fail(400, 'Use a valid ID and at least 12 characters for the password.');
       const key = await derive(String(data.password || ''), a.salt);
-      if (!timingSafeEqual(key, Buffer.from(a.hash, 'hex')) || a.salt !== account().salt)
+      if (!timingSafeEqual(key, Buffer.from(a.hash, 'hex')) || a.salt !== (await account())?.salt)
         fail(403, 'Check your current password.');
       await credentials(data.user, data.newPassword, 0, a.salt);
       res.setHeader('Set-Cookie', cookie('', 0));
@@ -395,20 +558,33 @@ export default async function handler(req, res) {
       }
     }
     if (route === '/api/read') {
-      sql('UPDATE mail SET seen=? WHERE id=?').run(+!!data.seen, data.id);
+      await run('UPDATE mail SET seen=? WHERE id=?', [+!!data.seen, data.id]);
       return json({ ok: true });
     }
     if (route === '/api/publish') {
-      validate(data.site);
+      await validate(data.site);
       const body = JSON.stringify(data.site);
-      db.exec('BEGIN IMMEDIATE');
-      try {
-        if (data.version !== loadContent().version)
+      const version = await writeTx(async (tx) => {
+        const current = await tx.one('SELECT id FROM content ORDER BY id DESC LIMIT 1');
+        if (data.version !== (current?.id || 0))
           fail(409, 'Another tab has saved changes. Reload before trying again.');
-        const version = sql('INSERT INTO content (body) VALUES (?)').run(body).lastInsertRowid;
-        sql('UPDATE files SET private=1').run();
-        const open = sql('UPDATE files SET private=0 WHERE id=?');
-        function expose(node) {
+        const { lastInsertRowid: version } = await tx.run('INSERT INTO content (body) VALUES (?)', [
+          body,
+        ]);
+        // Uploads start private; only files referenced by the published
+        // content become public. Everything else stays admin-only.
+        await tx.run('UPDATE files SET private=1');
+        // Only media referenced by the public view becomes public, so
+        // draft-post media stays private (mirrors loadContent()).
+        const publicSite = structuredClone(data.site);
+        ensureJournal(publicSite);
+        Work.prepare(publicSite);
+        publicSite.vlog.posts = publicSite.vlog.posts.filter(
+          (post) => post.status === 'Published',
+        );
+        if (publicSite.resume.mode !== 'upload') publicSite.resume.pdf = '';
+        const open = new Set();
+        (function expose(node) {
           if (node && typeof node === 'object')
             for (const [k, v] of Object.entries(node)) {
               if (
@@ -416,18 +592,15 @@ export default async function handler(req, res) {
                 typeof v === 'string' &&
                 v.startsWith('/api/uploads/')
               )
-                open.run(v);
+                open.add(v);
               else expose(v);
             }
-        }
-        expose(loadContent().site);
-        sql('DELETE FROM content WHERE id < ?').run(version - 20);
-        db.exec('COMMIT');
-        return json({ version });
-      } catch (e) {
-        db.exec('ROLLBACK');
-        throw e;
-      }
+        })(publicSite);
+        for (const src of open) await tx.run('UPDATE files SET private=0 WHERE id=?', [src]);
+        await tx.run('DELETE FROM content WHERE id < ?', [version - 20]);
+        return version;
+      });
+      return json({ version });
     }
     fail(404, 'Unknown operation.');
   } catch (e) {

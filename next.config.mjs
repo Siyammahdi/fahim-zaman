@@ -2,6 +2,10 @@ export default {
   poweredByHeader: false,
   devIndicators: false,
   experimental: { cpus: 2 },
+  // The local-file database fallback uses the native libSQL client; keep it
+  // out of the bundle so its platform binary is shipped as-is. Turso mode
+  // uses the pure-JS web client and does not need it.
+  serverExternalPackages: ['@libsql/client'],
   async headers() {
     return [
       {

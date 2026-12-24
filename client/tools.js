@@ -55,7 +55,7 @@ function cv(v) {
   add(el, add(tag('div', 'cv-columns'), main, side));
   return el;
 }
-async function api(route, data) {
+async function request(route, data) {
   const binary = data instanceof Blob;
   const resp = await fetch('/api/' + route, {
     method: data ? 'POST' : 'GET',
@@ -69,6 +69,41 @@ async function api(route, data) {
   const result = await resp.json();
   if (!resp.ok) throw Error(result.error || 'Please try again.');
   return result;
+}
+let blobUploads;
+async function uploadToBlob(file) {
+  // On Vercel the file goes straight from the browser to the private Blob
+  // store; only a scoped token request and the registration call touch the
+  // API. The name stays the content hash, as with local uploads.
+  const ext = {
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'application/pdf': 'pdf',
+    'video/mp4': 'mp4',
+    'video/webm': 'webm',
+  }[file.type];
+  if (!ext) throw Error('Unsupported file type.');
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const pathname = 'uploads/' + hash + '.' + ext;
+  const { upload } = await import('@vercel/blob/client');
+  await upload(pathname, file, {
+    access: 'private',
+    handleUploadUrl: '/api/upload-token',
+    headers: { 'X-Studio': '1' },
+    contentType: file.type,
+    multipart: file.size > 8 * 1024 * 1024,
+  });
+  return request('upload-complete', { pathname });
+}
+async function api(route, data) {
+  if (route === 'upload' && data instanceof Blob) {
+    if (blobUploads === undefined) blobUploads = !!(await request('session')).blob;
+    if (blobUploads) return uploadToBlob(data);
+  }
+  return request(route, data);
 }
 
 export { $, $$, tag, add, button, picture, ink, cv, api };

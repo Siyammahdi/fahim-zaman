@@ -1,8 +1,8 @@
 import { loadContent, origin } from '../lib/store';
 import { Work } from '../lib/work';
 import Journal from '../lib/journal';
-export function getServerSideProps({ res }) {
-  const { site } = loadContent();
+export async function getServerSideProps({ res }) {
+  const { site } = await loadContent();
   const paths = [
     '/',
     '/vlog',

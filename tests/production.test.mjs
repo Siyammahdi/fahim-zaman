@@ -25,6 +25,12 @@ test(
       PORT: String(port),
       PORTFOLIO_DATA: d,
       PORTFOLIO_URL: origin,
+      // Force the local file database and local uploads, even if the
+      // developer's .env.local points at production Turso/Blob.
+      TURSO_DATABASE_URL: '',
+      TURSO_AUTH_TOKEN: '',
+      BLOB_READ_WRITE_TOKEN: '',
+      CRON_SECRET: '',
       MEETING_EMAIL: '',
       RESEND_API_KEY: '',
       MEETING_FROM: '',
